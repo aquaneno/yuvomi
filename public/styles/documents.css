@@ -109,8 +109,10 @@
 /* Traegt keine Gruppe einen Chip (leere Ansicht, documents.js
  * renderCategoryChips), geht die Spur samt Haarlinie: ein Strich neben dem
  * Segment, hinter dem nichts kommt, waere Moebel ohne Zweck. */
-.documents-filters__chips:not(:has(.filter-chip:not(.documents-folder-chip))) {
-  display: none;
+@media (min-width: 1024px) {
+  .documents-filters__chips:not(:has(.filter-chip:not(.documents-folder-chip))) {
+    display: none;
+  }
 }
 
 .documents-filter-chips {
@@ -1455,6 +1457,20 @@
     white-space: nowrap;
   }
 
+  #paperless-folder-nav .documents-folder-browser__head {
+    justify-content: space-between;
+  }
+
+  #paperless-folder-nav .documents-folder-browser__title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
   .documents-folder-chip {
     display: inline-flex;
   }
@@ -1479,7 +1495,8 @@
 
   /* Ein gewaehlter Ordner ist ein aktiver Filter - der Chip sagt es wie
    * jede Facette (Aktivton), solange nicht „Alle Dokumente" gilt. */
-  .documents-folder-chip[data-folder-active] {
+  .documents-folder-chip[data-folder-active],
+  .documents--paperless-view .documents-folder-chip {
     background-color: color-mix(in srgb, var(--module-accent, var(--color-accent)) var(--tint-state), transparent);
     border-color: color-mix(in srgb, var(--module-accent, var(--color-accent)) var(--tint-hint), transparent);
     color: color-mix(in srgb, var(--module-accent, var(--color-accent)) var(--tint-ink), var(--color-text-primary));
@@ -1566,13 +1583,17 @@
 
   /* Ohne Ordner nennt der Chip nur die Kategorie; und er darf schrumpfen -
    * hinter ihm steht hoechstens noch der Fristen-Chip. */
-  .documents-folder-chip[data-category-only] :is(.documents-folder-browser__toggle-label, .documents-folder-chip__icon) {
+  .documents-page:not(.documents--paperless-view) .documents-folder-chip[data-category-only] :is(.documents-folder-browser__toggle-label, .documents-folder-chip__icon) {
     display: none;
   }
 
   .documents-folder-chip {
     flex-shrink: 1;
     min-inline-size: 0;
+  }
+
+  .documents--paperless-view .documents-folder-chip__facet {
+    display: none;
   }
 
   .documents-folder-chip[data-category-active] {

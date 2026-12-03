@@ -44,7 +44,12 @@ const requests = [];
 let harness;
   try {
     harness = await startHarness();
+    let emptyLocalDocuments = false;
     const page = await openPage(harness, { device: 'desktop', requestInterceptor: (request) => {
+      if (emptyLocalDocuments && request.method() === 'GET' && new URL(request.url()).pathname === '/api/v1/documents') {
+        void request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+        return true;
+      }
       if (new URL(request.url()).pathname.startsWith('/api/v1/weather')) {
         void request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: null, reason: 'not_configured' }) });
         return true;
@@ -110,14 +115,34 @@ const errors = [];
     assert.equal(await page.$eval('#paperless-folder-content', (/** @type {HTMLInputElement} */ el) => el.hidden), true);
     assert.equal(await page.$eval('#fab-new-document', (/** @type {HTMLInputElement} */ el) => el.hidden), false);
 
+    emptyLocalDocuments = true;
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await gotoRoute(page, '/documents');
+    // A Paperless-only household has no local facet chips. The mobile picker
+    // must still be visible, including before any live folder is selected.
+    assert.equal(await page.$eval('.documents-filters__chips', (/** @type {HTMLElement} */ el) =>
+      el.querySelectorAll('.filter-chip:not(.documents-folder-chip)').length), 0);
+    await page.waitForSelector('#documents-folder-toggle', { visible: true });
     await page.click('#documents-folder-toggle');
     await page.waitForSelector('[data-pl-folder]', { visible: true });
     await page.click('[data-pl-folder]');
     await page.waitForSelector('.paperless-folder__document');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, 'mobile page must not overflow horizontally');
+    assert.equal(await page.$eval('.documents-folder-browser__toggle-label', (/** @type {HTMLElement} */ el) => el.textContent), 'Hausakte');
+    assert.equal(await page.$eval('#documents-folder-toggle', (/** @type {HTMLElement} */ el) => el.getAttribute('aria-expanded')), 'false');
+    for (const width of [320, 768, 1023]) {
+      await page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
+      await page.waitForSelector('#documents-folder-toggle', { visible: true });
+      await page.click('#documents-folder-toggle');
+      await page.waitForSelector('[data-pl-folder]', { visible: true });
+      await page.click('#documents-folder-browser [data-folder-select=""]');
+      await page.waitForSelector('#documents-list', { visible: true });
+      await page.click('#documents-folder-toggle');
+      await page.click('[data-pl-folder]');
+      await page.waitForSelector('.paperless-folder__document', { visible: true });
+    }
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     // The source picker must remain reachable after opening a remote folder.
     await page.click('#documents-folder-toggle');
     await page.click('[data-pl-edit]');

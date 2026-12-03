@@ -458,7 +458,7 @@ export async function render(container, context = {}) {
                `aria-label` - Begruendung am alten Ort, siehe unten. Am Desktop
                ist er ausgeblendet; dort steht die Ordnerspalte. */ ''}
           <button class="filter-chip filter-chip--sm documents-folder-chip" id="documents-folder-toggle" type="button"
-                  aria-expanded="false" aria-controls="documents-folder-browser documents-category-browser">
+                  aria-expanded="false" aria-controls="documents-folder-browser paperless-folder-nav documents-category-browser">
             <i data-lucide="folders" class="icon-md documents-folder-chip__icon" aria-hidden="true"></i>
             <span class="documents-folder-browser__toggle-label">${esc(t('documents.allDocuments'))}</span>
             <span class="documents-folder-chip__facet" id="documents-folder-chip-facet"></span>
@@ -1675,6 +1675,7 @@ function renderPersonChip() {
 function renderFolderBrowser() {
   const browser = _container.querySelector('#documents-folder-browser');
   if (!browser) return;
+  const remoteActive = _container.querySelector('.documents--paperless-view') !== null;
   const counts = folderCounts();
   // Neun Nullen im leeren Archiv waren Rauschen (Re-Critique 2026-09-25): ohne
   // ein Dokument in dieser Ansicht traegt keine Zeile einen Zaehler.
@@ -1709,7 +1710,7 @@ function renderFolderBrowser() {
    * (Critique 2026-08-13). Der Traeger ist jetzt `.row-carrier`, der die Flaeche
    * und die Trennlinien per `+`-Kombinator stellt, statt sie hier nachzubauen. */
   browser.insertAdjacentHTML('beforeend', items.map((item) => {
-    const active = String(state.folderId) === item.id;
+    const active = !remoteActive && String(state.folderId) === item.id;
     /* DER PFEIL IST EIN EIGENER KNOPF, KEIN KLICK AUF DIE ZEILE. Aufklappen
      * und Hineingehen sind zwei verschiedene Absichten: wer den Inhalt von
      * "Wohnung" sehen will, klickt den Namen; wer nur wissen will, was
@@ -1747,7 +1748,7 @@ function renderFolderBrowser() {
   // Der Auslöser trägt den Ordner, in dem man steht - unterhalb Tablet ist er
   // die einzige sichtbare Zeile der Auswahl.
   const toggleLabel = _container?.querySelector('.documents-folder-browser__toggle-label');
-  if (toggleLabel) {
+  if (toggleLabel && !remoteActive) {
     toggleLabel.textContent = items.find((i) => String(state.folderId) === i.id)?.name ?? items[0].name;
   }
   // Ein gewaehlter Ordner ist ein aktiver Filter: der Chip traegt den Aktivton.

@@ -1754,8 +1754,8 @@ test('eine Ansicht ohne ein einziges Dokument zeigt keine Facetten-Moebel', () =
   // Und die Spur verschwindet samt Haarlinie, wenn keine Gruppe einen Chip traegt.
   // Der Ordner-Chip (Critique 2026-10-16) zaehlt dabei nicht als Facette: am
   // Desktop ist er ausgeblendet, unter 1024px traegt er die Spur allein.
-  const spur = [...eachRule(css)].find((r) => r.at.length === 0 && r.selector === '.documents-filters__chips:not(:has(.filter-chip:not(.documents-folder-chip)))');
-  assert.ok(spur && /display:\s*none/.test(spur.body), 'leere Chip-Spur ausblenden');
+  const spur = [...eachRule(css)].find((r) => r.at.some((a) => /min-width:\s*1024px/.test(a)) && r.selector === '.documents-filters__chips:not(:has(.filter-chip:not(.documents-folder-chip)))');
+  assert.ok(spur && /display:\s*none/.test(spur.body), 'leere Chip-Spur nur am Desktop ausblenden');
 });
 
 test('der Dokument-Dialog fuehrt das Ablaufdatum offen und hat ein Abbrechen im Fuss', () => {
@@ -2022,7 +2022,7 @@ test('Dokumente mobil: der Ordner-Umschalter ist der erste Chip der Filterzeile 
   const chip = spur.indexOf('id="documents-folder-toggle"');
   assert.ok(chip > -1, 'der Auslöser steht in der Chip-Spur');
   assert.ok(chip < spur.indexOf('id="documents-expiring-filter"') && chip < spur.indexOf('id="documents-category"'), 'und zwar als erster Chip');
-  assert.match(spur, /class="filter-chip filter-chip--sm documents-folder-chip" id="documents-folder-toggle" type="button"\s+aria-expanded="false" aria-controls="documents-folder-browser(?: documents-category-browser)?">/,
+  assert.match(spur, /class="filter-chip filter-chip--sm documents-folder-chip" id="documents-folder-toggle" type="button"\s+aria-expanded="false" aria-controls="documents-folder-browser paperless-folder-nav documents-category-browser">/,
     'Chip-Haut, Zustand und Ziel des Aufklappens');
   assert.equal((page.match(/id="documents-folder-toggle"/g) ?? []).length, 1, 'genau EIN Auslöser');
   assert.match(page, /toggleAttribute\('data-folder-active', Boolean\(state\.folderId\)\)/, 'ein gewaehlter Ordner zeigt sich am Chip');
@@ -2046,7 +2046,7 @@ test('R21 S9b: am Telefon stehen die Kategorien in der Auswahl des Ordner-Chips'
   assert.match(aside, /<ul class="documents-local-only documents-folder-browser__list documents-category-browser row-carrier" id="documents-category-browser" aria-labelledby="documents-category-browser-title"><\/ul>/,
     'die Kategorie-Gruppe steht in der Auswahl, unter den Ordnern');
   assert.ok(aside.indexOf('id="documents-folder-browser"') < aside.indexOf('id="documents-category-browser"'), 'Ordner zuerst, dann Kategorien');
-  assert.match(page, /aria-controls="documents-folder-browser documents-category-browser"/, 'der Chip klappt beide Gruppen auf');
+  assert.match(page, /aria-controls="documents-folder-browser paperless-folder-nav documents-category-browser"/, 'der Chip klappt lokale Ordner, Live-Ordner und Kategorien auf');
   const fn = page.slice(page.indexOf('function renderCategoryBrowser()'), page.indexOf('function renderExpiringChip()'));
   assert.match(fn, /data-category="\$\{esc\(row\.id\)\}"/, 'die Zeile traegt data-category wie der Chip');
   assert.match(fn, /toggleAttribute\('data-category-active', Boolean\(state\.category\)\)/, 'eine gewaehlte Kategorie zeigt sich am Chip');
